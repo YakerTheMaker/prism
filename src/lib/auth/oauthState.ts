@@ -7,7 +7,7 @@
  * Microsoft account onto the family dashboard, or bind a victim's code to
  * an attacker-chosen owner. This mirrors the pattern the Kroger flow already
  * uses correctly: a random nonce is generated at /authorize, persisted in
- * Redis bound to the initiating session, and verified + consumed (single-use)
+ * the runtime store bound to the initiating session, and verified + consumed (single-use)
  * in the callback. The real userId is always taken from the session, never
  * from `state`.
  */
@@ -24,13 +24,13 @@ function stateKey(provider: string, nonce: string): string {
 
 /**
  * Generate a random state nonce, bound to `userId` plus an arbitrary JSON
- * payload (returnSection, sourceName, reauth, …), and persist it in Redis.
+ * payload (returnSection, sourceName, reauth, …), and persist it in the
+ * configured runtime store.
  * Returns the nonce to send as the OAuth `state` param.
  *
- * If Redis is unavailable the nonce is still returned (so the flow proceeds,
- * matching the Kroger degradation), but it will not verify in the callback —
- * the whole app already depends on Redis for sessions, so this window is
- * narrow.
+ * If the store is unavailable the nonce is still returned, but verification
+ * will fail in the callback. With REDIS_URL unset, both calls use the same
+ * process-local store.
  */
 export async function createOAuthState(
   provider: string,
@@ -59,11 +59,11 @@ export type ConsumeOAuthStateResult =
  *
  * - `ok`          — nonce existed, bound to `expectedUserId`; payload returned,
  *                   key deleted (single-use).
- * - `invalid`     — Redis was reachable but the nonce is missing, malformed,
+ * - `invalid`     — the store was reachable but the nonce is missing, malformed,
  *                   or bound to a different user. Callers MUST reject.
- * - `unavailable` — Redis was unreachable, so the nonce could not be checked.
- *                   Callers may proceed in a degraded mode (as Kroger does),
- *                   since sessions themselves already require Redis.
+ * - `unavailable` — the store was unreachable, so the nonce could not be checked.
+ *                   Callers may proceed only where their flow explicitly
+ *                   allows degraded operation.
  */
 export async function consumeOAuthState(
   provider: string,

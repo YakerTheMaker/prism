@@ -1652,3 +1652,114 @@ html.perf-minimal .widget-cell {
   height: 44px;
 }
 
+/* Dark style templates override palette tokens without changing light mode. */
+.dark[data-dark-template="expressive"] {
+  --background: 225 10% 7.8% !important;
+  --foreground: 220 7% 94% !important;
+  --card: 230 9% 12.2% !important;
+  --card-foreground: 220 7% 94% !important;
+  --popover: 230 6% 12% !important;
+  --popover-foreground: 220 7% 94% !important;
+  --primary: 253 100% 86% !important;
+  --primary-foreground: 252 30% 14% !important;
+  --secondary: 187 48% 24% !important;
+  --secondary-foreground: 185 80% 88% !important;
+  --muted: 230 6% 17% !important;
+  --muted-foreground: 220 8% 72% !important;
+  --accent: 258 32% 24% !important;
+  --accent-foreground: 255 100% 91% !important;
+  --border: 225 7% 23% !important;
+  --input: 225 7% 23% !important;
+  --ring: 253 100% 78% !important;
+  --radius: 1.625rem !important;
+  --density: 1.12 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.dark[data-dark-template="oled"] {
+  --background: 0 0% 0% !important;
+  --foreground: 220 12% 94% !important;
+  --card: 220 14% 6% !important;
+  --card-foreground: 220 12% 94% !important;
+  --popover: 220 14% 6% !important;
+  --popover-foreground: 220 12% 94% !important;
+  --primary: 38 90% 62% !important;
+  --primary-foreground: 30 55% 10% !important;
+  --secondary: 174 38% 19% !important;
+  --secondary-foreground: 169 68% 82% !important;
+  --muted: 220 12% 9% !important;
+  --muted-foreground: 220 9% 68% !important;
+  --accent: 174 32% 17% !important;
+  --accent-foreground: 169 68% 82% !important;
+  --border: 225 12% 14% !important;
+  --input: 225 12% 14% !important;
+  --ring: 38 90% 62% !important;
+  --radius: 0.875rem !important;
+  --density: 1 !important;
+}
+
+.dark[data-dark-template="warm"] {
+  --background: 24 12% 7.6% !important;
+  --foreground: 36 35% 90% !important;
+  --card: 30 14% 11% !important;
+  --card-foreground: 36 35% 90% !important;
+  --popover: 30 14% 11% !important;
+  --popover-foreground: 36 35% 90% !important;
+  --primary: 18 42% 60% !important;
+  --primary-foreground: 25 25% 10% !important;
+  --secondary: 136 18% 21% !important;
+  --secondary-foreground: 125 24% 83% !important;
+  --muted: 30 10% 16% !important;
+  --muted-foreground: 34 15% 70% !important;
+  --accent: 20 25% 21% !important;
+  --accent-foreground: 36 35% 90% !important;
+  --border: 30 10% 24% !important;
+  --input: 30 10% 24% !important;
+  --ring: 18 42% 60% !important;
+  --radius: 1.125rem !important;
+  --density: 1.08 !important;
+}
+
+.dark[data-dark-template="glass"] {
+  --background: 220 18% 8% !important;
+  --foreground: 215 24% 94% !important;
+  --card: 220 18% 17% !important;
+  --card-foreground: 215 24% 94% !important;
+  --popover: 220 18% 17% !important;
+  --popover-foreground: 215 24% 94% !important;
+  --primary: 219 100% 82% !important;
+  --primary-foreground: 220 38% 15% !important;
+  --secondary: 174 32% 24% !important;
+  --secondary-foreground: 165 80% 88% !important;
+  --muted: 220 14% 20% !important;
+  --muted-foreground: 215 15% 75% !important;
+  --accent: 220 22% 26% !important;
+  --accent-foreground: 215 24% 94% !important;
+  --border: 220 18% 29% !important;
+  --input: 220 18% 29% !important;
+  --ring: 219 100% 82% !important;
+  --radius: 1.5rem !important;
+  --density: 1.1 !important;
+}
+
+.dark[data-dark-template="expressive"] :is(button, [role="button"]):active {
+  background-image: radial-gradient(circle, rgb(255 255 255 / 18%), transparent 72%);
+  transform: scale(0.985);
+}
+
+.dark[data-dark-template="expressive"] :is(button, [role="button"]) {
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.dark[data-dark-template="glass"] .bg-card {
+  background-color: hsl(var(--card) / 78%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dark[data-dark-template="expressive"] :is(button, [role="button"]) {
+    transition: none;
+  }
+}
+

@@ -7,7 +7,6 @@
  * - OAuth expiring soon (photos) → checks.oauth warn
  * - No backup directory → checks.backup warn
  * - Stale backup (> 26h) → checks.backup warn
- * - Redis down → checks.redis error, HTTP 503
  * - DB down → checks.database error, HTTP 503
  * - Unauthenticated request → 401
  * - Non-parent (missing canModifySettings) → 403
@@ -55,14 +54,6 @@ jest.mock('drizzle-orm', () => ({
   lt: jest.fn((col: unknown, val: unknown) => ({ type: 'lt', col, val })),
 }));
 
-// --- Redis mock ---
-const mockRedisClient = { ping: jest.fn().mockResolvedValue('PONG') };
-const mockGetRedisClient = jest.fn().mockResolvedValue(mockRedisClient);
-
-jest.mock('@/lib/cache/getRedisClient', () => ({
-  getRedisClient: (...a: unknown[]) => mockGetRedisClient(...a),
-}));
-
 // --- fs mock ---
 const NOW = Date.now();
 const FRESH_MTIME = new Date(NOW - 2 * 60 * 60 * 1000); // 2 hours ago
@@ -93,9 +84,6 @@ describe('GET /api/health/deep', () => {
     // Default: DB ok
     mockCheckDatabaseConnection.mockResolvedValue(true);
 
-    // Default: Redis ok
-    mockGetRedisClient.mockResolvedValue(mockRedisClient);
-
     // Default: fresh backup
     mockExistsSync.mockReturnValue(true);
     mockReaddirSync.mockReturnValue(['prism_20260409_020000.sql.gz']);
@@ -116,7 +104,6 @@ describe('GET /api/health/deep', () => {
     expect(res.status).toBe(200);
     expect(data.status).toBe('ok');
     expect(data.checks.database).toBe('ok');
-    expect(data.checks.redis).toBe('ok');
     expect(data.checks.backup.status).toBe('ok');
     expect(data.checks.oauth.status).toBe('ok');
   });
@@ -195,19 +182,7 @@ describe('GET /api/health/deep', () => {
     expect(data.checks.backup.detail).toMatch(/30h ago/i);
   });
 
-  // --- Test 6: Redis down ---
-  it('returns redis error and HTTP 503 when Redis is unavailable', async () => {
-    mockGetRedisClient.mockResolvedValue(null);
-
-    const res = await GET();
-    const data = await res.json();
-
-    expect(res.status).toBe(503);
-    expect(data.status).toBe('degraded');
-    expect(data.checks.redis).toBe('error');
-  });
-
-  // --- Test 7: DB down ---
+  // --- Test 6: DB down ---
   it('returns database error and HTTP 503 when DB is unavailable', async () => {
     mockCheckDatabaseConnection.mockResolvedValue(false);
 

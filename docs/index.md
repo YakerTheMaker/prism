@@ -12,6 +12,7 @@ Prism is a self-hosted family dashboard with no subscription. It works with the 
 
 [Install Prism](getting-started/install.md){ .md-button .md-button--primary }
 [View on GitHub](https://github.com/sandydargoport/prism){ .md-button }
+[Render + Neon](getting-started/render.md){ .md-button }
 
 ---
 

@@ -1,6 +1,6 @@
 /**
  * Barcode product lookup cascade.
- * Provider order: Redis cache → Open Food Facts → UPCitemdb → (Nutritionix, Edamam if configured)
+ * Provider order: cache → Open Food Facts → UPCitemdb → (Nutritionix, Edamam if configured)
  * Each provider has a 3-second timeout.
  */
 
@@ -88,14 +88,14 @@ async function lookupUpcItemDb(barcode: string): Promise<ProductLookupResult | n
 }
 
 export async function lookupBarcode(barcode: string): Promise<ProductLookupResult | null> {
-  // Try providers directly (Redis cache handled via getCached wrapper if available)
+  // Try providers directly; cache the result after a successful lookup.
   const result =
     (await lookupOpenFoodFacts(barcode).catch(() => null)) ??
     (await lookupUpcItemDb(barcode).catch(() => null));
 
   if (!result) return null;
 
-  // Cache the result in Redis for 7 days
+  // Cache the result for 7 days.
   try {
     const { getRedisClient } = await import('@/lib/cache/getRedisClient');
     const client = await getRedisClient();

@@ -21,6 +21,7 @@ import { AURORA_SETTING } from '@/lib/integrations/aurora';
 import { DEFAULT_MODE_SETTING_KEY } from '@/lib/looks';
 import { isNamedScreen } from '@/lib/displays/namedScreen';
 import { useHydrated } from '@/lib/hooks/useStoredValue';
+import { DarkStyleTemplateSelector } from './DarkStyleTemplateSelector';
 
 function getCurrentMonthNum(): number {
   return new Date().getMonth() + 1;
@@ -89,6 +90,7 @@ export function DisplaySection() {
 
       {/* Seasonal Theme sits beside Color Scheme rather than below it. */}
       <div className="grid xl:grid-cols-2 2xl:grid-cols-3 gap-4 items-start">
+      <DarkStyleTemplateSelector />
 
       <Card>
         <CardHeader>

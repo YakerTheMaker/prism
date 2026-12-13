@@ -6,6 +6,11 @@ import { isInstallableTheme, type Theme } from './tokens';
 import { DEFAULT_MODE_SETTING_KEY, isDefaultMode, type DefaultMode } from '@/lib/looks';
 import { SCREEN_SETTING_KEYS } from '@/lib/displays/screenSettings';
 import { DARK_AT_NIGHT, NIGHT_HINT_KEY } from './themeMode';
+import {
+  DARK_STYLE_TEMPLATE_STORAGE_KEY,
+  DARK_STYLE_TEMPLATES,
+  DEFAULT_DARK_STYLE_TEMPLATE,
+} from './darkStyleTemplates';
 
 /**
  * Where the editor page puts the screen being edited, for its frame (#1153).
@@ -88,5 +93,6 @@ export function firstPaintScript(defaultMode: DefaultMode, perfScript: string): 
     `var s=localStorage;try{var h=window.parent!==window&&window.parent['${FIRST_PAINT_HOST_GLOBAL}'];` +
     `if(h&&h.displayId){var v=h.settings||{},k=${keys};` +
     `s={getItem:function(n){return k.indexOf(n)<0?localStorage.getItem(n):typeof v[n]==='string'?v[n]:null}}}}catch(e){}`;
-  return `(function(){try{${store}(function(localStorage){var t=localStorage.getItem('prism-theme')||'${fallback}';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches)||(t==='${DARK_AT_NIGHT}'&&localStorage.getItem('${NIGHT_HINT_KEY}')==='1');if(d)document.documentElement.classList.add('dark');${perfScript}})(s)}catch(e){}})()`;
+  const templates = JSON.stringify(DARK_STYLE_TEMPLATES.map((template) => template.id));
+  return `(function(){try{${store}(function(localStorage){var t=localStorage.getItem('prism-theme')||'${fallback}';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches)||(t==='${DARK_AT_NIGHT}'&&localStorage.getItem('${NIGHT_HINT_KEY}')==='1');if(d)document.documentElement.classList.add('dark');var dt=localStorage.getItem('${DARK_STYLE_TEMPLATE_STORAGE_KEY}')||'${DEFAULT_DARK_STYLE_TEMPLATE}';if(${templates}.indexOf(dt)<0)dt='${DEFAULT_DARK_STYLE_TEMPLATE}';document.documentElement.dataset.darkTemplate=dt;${perfScript}})(s)}catch(e){}})()`;
 }

@@ -2,10 +2,9 @@ import { NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth/requireAuth';
 import { requireRole } from '@/lib/auth/requireAuth';
 import { checkDatabaseConnection, db } from '@/lib/db/client';
-import { getRedisClient } from '@/lib/cache/getRedisClient';
 import { calendarSources, photoSources } from '@/lib/db/schema';
 import { APP_VERSION } from '@/lib/constants';
-import { isNotNull, lt } from 'drizzle-orm';
+import { lt } from 'drizzle-orm';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -13,10 +12,10 @@ const BACKUP_DIR = path.join(process.cwd(), 'backups');
 const BACKUP_STALE_HOURS = 26; // alert if no backup in 26h (daily backups)
 const OAUTH_WARN_DAYS = 7;     // warn if OAuth token expires within 7 days
 
-interface CheckResult {
+type CheckResult = {
   status: 'ok' | 'warn' | 'error';
   detail?: string;
-}
+};
 
 async function checkLastBackup(): Promise<CheckResult> {
   try {
@@ -86,15 +85,14 @@ export async function GET() {
   const roleCheck = requireRole(auth, 'canModifySettings');
   if (roleCheck) return roleCheck;
 
-  const [dbOk, redisOk, backupCheck, oauthCheck] = await Promise.all([
+  const [dbOk, backupCheck, oauthCheck] = await Promise.all([
     checkDatabaseConnection().catch(() => false),
-    getRedisClient().then((c) => c !== null).catch(() => false),
     checkLastBackup(),
     checkOAuthTokens(),
   ]);
 
   const overall =
-    !dbOk || !redisOk || backupCheck.status === 'error' || oauthCheck.status === 'error'
+    !dbOk || backupCheck.status === 'error' || oauthCheck.status === 'error'
       ? 'degraded'
       : backupCheck.status === 'warn' || oauthCheck.status === 'warn'
       ? 'warn'
@@ -122,7 +120,6 @@ export async function GET() {
       uptime: Math.floor(process.uptime()),
       checks: {
         database: dbOk ? 'ok' : 'error',
-        redis: redisOk ? 'ok' : 'error',
         backup: backupCheck,
         oauth: oauthCheck,
       },

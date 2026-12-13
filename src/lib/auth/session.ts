@@ -55,7 +55,7 @@ export function generateSessionToken(): string {
 }
 
 /**
- * Create a new session. Returns null if Redis is unavailable —
+ * Create a new session. Returns null if the backing store is unavailable —
  * callers must treat null as "service unavailable" rather than
  * issuing an unusable token (zombie session).
  */
@@ -67,7 +67,7 @@ export async function createSession(
   const client = await getRedisClient();
 
   if (!client) {
-    console.error('Redis not available — cannot create session');
+    console.error('Session store not available — cannot create session');
     return null;
   }
 

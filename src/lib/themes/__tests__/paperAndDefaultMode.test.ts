@@ -9,6 +9,7 @@ import { FIRST_PAINT_HOST_GLOBAL, firstPaintScript } from '../serverTheme';
 import { PERF_CLASS, PERF_CLASS_SCRIPT } from '@/lib/perfLevel';
 import { REMOTE_EDIT_GLOBAL } from '@/lib/displays/remoteEdit';
 import type { DefaultMode } from '@/lib/looks';
+import { DARK_STYLE_TEMPLATE_STORAGE_KEY } from '../darkStyleTemplates';
 
 // #808: new installs start on the Paper palette, and the Night look makes dark
 // the household default for displays that never chose.
@@ -24,6 +25,7 @@ describe('Paper palette', () => {
 describe('first-paint script', () => {
   const run = (defaultMode: DefaultMode, stored: string | null, systemDark = false, nightHint: string | null = null) => {
     document.documentElement.className = '';
+    delete document.documentElement.dataset.darkTemplate;
     localStorage.clear();
     if (stored) localStorage.setItem('prism-theme', stored);
     if (nightHint) localStorage.setItem('prism-theme-night-hint', nightHint);
@@ -58,6 +60,19 @@ describe('first-paint script', () => {
 
   it('never places anything but a known mode in the script', () => {
     expect(firstPaintScript("x';alert(1)//" as 'dark', '')).toContain("||'system'");
+  });
+
+  it('applies the default or a validated browser dark style template before first paint', () => {
+    run('dark', null);
+    expect(document.documentElement.dataset.darkTemplate).toBe('expressive');
+
+    localStorage.setItem(DARK_STYLE_TEMPLATE_STORAGE_KEY, 'oled');
+    new Function(firstPaintScript('dark', ''))();
+    expect(document.documentElement.dataset.darkTemplate).toBe('oled');
+
+    localStorage.setItem(DARK_STYLE_TEMPLATE_STORAGE_KEY, 'unexpected');
+    new Function(firstPaintScript('dark', ''))();
+    expect(document.documentElement.dataset.darkTemplate).toBe('expressive');
   });
 });
 

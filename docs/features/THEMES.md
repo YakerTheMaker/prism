@@ -22,6 +22,12 @@ Light or dark is set for each screen, because that choice depends on the room th
 
 A named screen is Light, Dark or **Light by day, dark at night**, never "follow the system": a laptop or phone editing it cannot know the screen's own system setting, so the screen keeps what it shows. A screen that followed its system before keeps the one it was showing. A browser nobody named can still choose **System**.
 
+In *Settings > Appearance > Dark style template*, each browser can also choose
+one of four dark-only surface styles: Material 3 Expressive Dark, True OLED
+Midnight, Warm Nightstand / e-Paper Dark or Frosted Glass & Blur. The choice is
+stored in that browser, applies whenever it is in dark mode, and does not
+change the household-wide palette or the screen's light/dark choice.
+
 **Light by day, dark at night** makes the screen dark through its night and light by day, whether or not anyone is using it, checked every minute. Night is the screen's own, from *More > Edit layout > Screen > When idle > Advanced > Night is*: dusk to dawn at the household location (with the Starts and Ends offsets), or set times such as 21:00 to 06:30. It is the same night the screen's night sky and dimming go by, so a laptop or phone can set it for the wall: it depends only on the household location and the screen's own setting.
 
 *Settings > Appearance > New screens start as* (Light, Dark or Light by day, dark at night) is the household's starting value. A screen named with no choice of its own takes it once, and a browser nobody named uses it until it chooses. Screens already named keep theirs. On an install that never chose, a new screen starts as its system prefers, or dark if the **Night** look was picked during setup.
@@ -68,12 +74,16 @@ A palette also sets three shape values, which keep the themes from looking like 
 
 All three have limits. Past a certain point they look like a broken layout, and whoever installed the theme can't tell which it is.
 
-## What a theme cannot change
+## What a palette cannot change
 
-Themes set the colours of surfaces and text. For now they don't change:
+Palettes set the colours of surfaces and text. For now they don't change:
 
 - family member colours, which belong to each person and are set on each member
 - the fixed colours for chore status and task priority
 - fonts, spacing or corner radius
+
+The browser-local dark style template is a separate overlay: it may adjust
+surface colors, density and rounding while dark mode is active, without
+changing the household's palette.
 
 Family member colours are left out on purpose. They identify a person everywhere in the app, and a palette shouldn't be able to change who is green.

@@ -73,6 +73,21 @@ describe('proxy', () => {
       expect(res.headers.get('x-request-id')).not.toBeNull();
     });
 
+    it('uses the forwarded public host for same-origin checks behind a proxy', async () => {
+      const req = makeRequest('/api/settings', {
+        method: 'POST',
+        headers: {
+          host: 'prism.internal',
+          'x-forwarded-host': 'prism.example.com',
+          'x-forwarded-proto': 'https',
+          origin: 'https://prism.example.com',
+        },
+      });
+      const res = await proxy(req);
+
+      expect(res.status).not.toBe(403);
+    });
+
     it('POST with mismatched Origin — returns 403 with x-request-id', async () => {
       const req = makeRequest('/api/foo', {
         method: 'POST',

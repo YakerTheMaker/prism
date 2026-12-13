@@ -193,12 +193,16 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  const host = request.headers.get('host');
+  // Render / Cloudflare may terminate TLS and route on a custom hostname
+  // before the request reaches Next. Compare Origin with the forwarded public
+  // host when present, not the internal host used between the proxy and app.
+  const host = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim()
+    ?? request.headers.get('host');
   if (!host) return response;
 
   try {
     const originHost = new URL(origin).host;
-    if (originHost !== host) {
+    if (originHost.toLowerCase() !== host?.toLowerCase()) {
       const forbidden = NextResponse.json({ error: 'Forbidden' }, { status: 403 });
       forbidden.headers.set('x-request-id', requestId);
       return forbidden;

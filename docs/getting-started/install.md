@@ -8,6 +8,9 @@ Install Prism on a computer that stays on at home. There are three ways to do it
 
 When it is running, open **<http://localhost:3000>**. A fresh install opens the **setup wizard** (Welcome → Family → Household → Calendars → Look → Done), where you add each family member and choose their PIN. If you loaded the optional demo family instead, every demo account uses the PIN `1234`.
 
+For a hosted single-container deployment on Render with an external Neon
+database, see [Render + Neon](render.md).
+
 ---
 
 ## Option 1: Clone and build

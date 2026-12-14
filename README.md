@@ -1,4 +1,24 @@
 <h1 align="center">Prism</h1>
+## Deployment & Access (Route 1 — Porkbun + Render, No Cloudflare)
+
+Prism is deployed directly from [YakerTheMaker/prism](https://github.com/YakerTheMaker/prism) onto Render without Cloudflare.
+
+### Stack & Topology
+- **Custom Domain & DNS:** `easyconnect.homes` managed on Porkbun DNS without Cloudflare (`ALIAS` for `easyconnect.homes` -> `prism-fuhq.onrender.com`, `CNAME` for `www.easyconnect.homes` -> `prism-fuhq.onrender.com`, TTL `600`).
+- **Web Hosting:** Render service `prism` (`srv-dcf3dp56e07s73bed5gg`, origin `https://prism-fuhq.onrender.com/`, Blueprint-managed).
+- **Database:** Supabase PostgreSQL.
+- **Access Control:** `src/proxy.ts` enforces access using `PRISM_ACCESS_SECRET` configured in Render environment variables.
+
+### How to Enter the Access Secret
+1. Set a strong secret value in `PRISM_ACCESS_SECRET` under Render Environment variables for `prism` (`srv-dcf3dp56e07s73bed5gg`).
+2. When accessing Prism without an active session cookie:
+   - Enter the access key in the Prism lock form (`Unlock Prism`), which redirects via `?unlock=<your-secret>` and sets an `HttpOnly`, `Secure`, `SameSite=Lax` `prism_session` cookie, **or**
+   - Visit `https://easyconnect.homes/?unlock=<your-secret>` once so the cookie is stored and the query parameter is removed.
+
+### Redeploying or Updating
+- **Code / Middleware Changes:** Push commits to `master` in `YakerTheMaker/prism` to trigger a Render rebuild and deploy.
+- **Secret Rotation:** Update `PRISM_ACCESS_SECRET` in Render Environment variables and redeploy/restart the service.
+- **DNS Updates:** Update records on `easyconnect.homes` in Porkbun DNS and confirm HTTPS/custom domain status on Render.
 
 <p align="center"><b>Your family's day, on the wall.</b><br>
 A self-hosted family display for calendars, chores, meals and shopping. No subscription, no account. Your data stays in your house.</p>

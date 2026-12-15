@@ -12,7 +12,7 @@
  * same lockout handling — just always open and not dismissible, since there is
  * nothing behind it to dismiss to.
  */
-import { Suspense, useCallback, useState } from 'react';
+import { Suspense, useCallback, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { QuickPinModal, type QuickPinMember } from '@/components/auth';
 import { safeNextPath } from '@/lib/auth/safeNextPath';
@@ -21,13 +21,19 @@ function LoginPageInner() {
   const router = useRouter();
   const params = useSearchParams();
   const [open, setOpen] = useState(true);
+  const navigatingRef = useRef(false);
+  const nextParam = params.get('next');
 
   const onAuthenticated = useCallback((_user: QuickPinMember) => {
+    if (navigatingRef.current) return;
+    navigatingRef.current = true;
+
     // Only ever return to a path on this instance, so a crafted link cannot
     // bounce someone off to another origin straight after they sign in.
-    router.replace(safeNextPath(params.get('next'), window.location.origin));
+    const destination = safeNextPath(nextParam, window.location.origin);
+    router.replace(destination);
     router.refresh();
-  }, [params, router]);
+  }, [nextParam, router]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-6">

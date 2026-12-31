@@ -3,36 +3,43 @@
 /**
  * Sign-in page for the authentication wall (#339).
  *
- * Prism has never had one: signing in happens through QuickPinModal, opened
- * over whatever you were already looking at. That works because the page
- * underneath is served to anyone. With the wall on there is no page underneath,
- * so the proxy needs somewhere to send a browser, and this is it.
- *
- * The modal is reused rather than reimplemented — same member list, same pad,
- * same lockout handling — just always open and not dismissible, since there is
- * nothing behind it to dismiss to.
+ * Prism has never had one: setting AUTH_WALL_ENABLED=true without a /login
+ * route caused every unauthenticated request to bounce to a 404. This page
+ * renders the existing QuickPinModal in an always-open shell and redirects
+ * back to `?next=` on success.
  */
-import { Suspense, useCallback, useRef, useState } from 'react';
+
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { QuickPinModal, type QuickPinMember } from '@/components/auth';
-import { safeNextPath } from '@/lib/auth/safeNextPath';
+import { QuickPinModal } from '@/components/auth/QuickPinModal';
+import { safeNextPath } from '@/lib/auth/next-path';
 
 function LoginPageInner() {
   const router = useRouter();
-  const params = useSearchParams();
+  const searchParams = useSearchParams();
   const [open, setOpen] = useState(true);
-  const navigatingRef = useRef(false);
-  const nextParam = params.get('next');
 
-  const onAuthenticated = useCallback((_user: QuickPinMember) => {
-    if (navigatingRef.current) return;
-    navigatingRef.current = true;
+  const nextParam = searchParams.get('next');
 
-    // Only ever return to a path on this instance, so a crafted link cannot
-    // bounce someone off to another origin straight after they sign in.
+  // If the user is already authenticated, or if auth is disabled, bounce
+  // straight to the destination rather than trapping them at /login.
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.authenticated) {
+          const destination = safeNextPath(nextParam, window.location.origin);
+          router.replace(destination);
+        }
+      })
+      .catch(() => {
+        // Stay on /login.
+      });
+  }, [nextParam, router]);
+
+  const onAuthenticated = useCallback(() => {
     const destination = safeNextPath(nextParam, window.location.origin);
-    router.replace(destination);
-    router.refresh();
+    window.location.assign(destination);
   }, [nextParam, router]);
 
   return (
